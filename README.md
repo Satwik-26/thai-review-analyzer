@@ -23,6 +23,7 @@ Macro F1 is the main metric because accuracy rewards ignoring the rare 1 and 2 s
 pip install pandas scikit-learn pythainlp
 bash src/get_data.sh
 python src/baseline.py
+python src/load_db.py   # builds data/reviews.db for sql/questions.sql
 ```
 
 ## Plan
@@ -30,5 +31,6 @@ python src/baseline.py
 1. Baselines (done)
 2. Fine-tune WangchanBERTa on a free Colab GPU (`notebooks/finetune_wangchanberta.ipynb`)
 3. Error analysis: which reviews the model gets wrong and why
-4. Complaint tagging with an LLM on a sample of low-star reviews, checked against 200 hand labels
-5. Streamlit demo: paste a review, get stars and complaint tags
+4. SQL analysis: load reviews and predictions into SQLite (`src/load_db.py`) and answer business questions (`sql/questions.sql`)
+5. Complaint tagging with an LLM on a sample of low-star reviews, checked against 200 hand labels
+6. Streamlit demo: paste a review, get stars and complaint tags
