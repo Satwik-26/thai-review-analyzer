@@ -10,8 +10,8 @@ reviews = reviews.rename_axis("review_id").reset_index()  # row number in the or
 reviews["n_chars"] = reviews.text.str.len()
 
 preds = pd.DataFrame({"review_id": test.index, "model": "tfidf_char_lr", "pred_rating": run("char", train, test)})
-if os.path.exists("data/wangchanberta_test_preds.csv"):  # written by the Colab notebook
-    preds = pd.concat([preds, pd.read_csv("data/wangchanberta_test_preds.csv").assign(model="wangchanberta")])
+if os.path.exists("results/wangchanberta_test_preds.csv"):  # from the Colab notebook
+    preds = pd.concat([preds, pd.read_csv("results/wangchanberta_test_preds.csv").assign(model="wangchanberta")])
 
 with sqlite3.connect("data/reviews.db") as db:
     db.executescript(open("sql/schema.sql").read())
