@@ -20,8 +20,7 @@ Macro F1 is the main metric because accuracy rewards ignoring the rare 1 and 2 s
 ## Run it
 
 ```
-pip install pandas scikit-learn pythainlp
-bash src/get_data.sh
+pip install -r requirements.txt
 python src/baseline.py
 python src/load_db.py   # builds data/reviews.db for sql/questions.sql
 ```

@@ -1,7 +1,7 @@
 """TF-IDF + logistic regression baseline for Wongnai star-rating prediction."""
 import sys
 import pandas as pd
-from pythainlp.tokenize import word_tokenize
+from get_data import get_data
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error, classification_report
@@ -11,6 +11,7 @@ SEED = 42
 
 
 def load(path="data/w_review_train.csv"):
+    get_data()
     df = pd.read_csv(path, sep=";", header=None, names=["text", "rating"])
     # The corpus test file has no labels, so hold out 20% of train as val + test.
     train, rest = train_test_split(df, test_size=0.2, stratify=df.rating, random_state=SEED)
@@ -23,7 +24,11 @@ def report(name, y, p):
 
 
 def run(analyzer, train, test):
-    kw = dict(analyzer="char_wb", ngram_range=(2, 4)) if analyzer == "char" else dict(tokenizer=word_tokenize, token_pattern=None, ngram_range=(1, 2))
+    if analyzer == "char":
+        kw = dict(analyzer="char_wb", ngram_range=(2, 4))
+    else:
+        from pythainlp.tokenize import word_tokenize  # only the word baseline needs PyThaiNLP
+        kw = dict(tokenizer=word_tokenize, token_pattern=None, ngram_range=(1, 2))
     vec = TfidfVectorizer(min_df=3, max_features=300_000, sublinear_tf=True, **kw)
     X = vec.fit_transform(train.text)
     clf = LogisticRegression(max_iter=2000, alpha=0.25, class_weight="balanced").fit(X, train.rating)
