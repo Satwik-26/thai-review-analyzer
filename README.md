@@ -48,6 +48,8 @@ Live demo: https://huggingface.co/spaces/Sat-26/thai-review-analyzer
 
 The demo runs entirely in the browser, because free Hugging Face Spaces only serve static pages. It loads the fine-tuned WangchanBERTa as an 8-bit ONNX model (about 100 MB) with transformers.js. The notebook's last cells export and upload it. While that downloads, a small TF-IDF model answers instantly: `demo/export_static.py` exports it to `demo/static/model.json` (60k n-grams, test macro F1 0.446), and `demo/static/model.js` re-implements the TF-IDF and logistic regression maths in JavaScript. `node demo/test_static.js` checks that against sklearn (on 300 test reviews the probabilities differ by at most 0.0001). `demo/app.py` is a Gradio version for running locally.
 
+**Deploys:** `.github/workflows/deploy-demo.yml` runs after the CI checks pass on main. It re-checks the JavaScript model against sklearn, then uploads `demo/static` to the Space. It needs a Hugging Face write token saved as the repository secret `HF_TOKEN`.
+
 ## Run it
 
 ```
