@@ -1,0 +1,47 @@
+name: Deploy demo
+
+# Runs after CI finishes on main. Only deploys if CI passed.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: huggingface-space
+      url: https://huggingface.co/spaces/Sat-26/thai-review-analyzer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Check the browser model matches sklearn
+        run: node demo/test_static.js
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install huggingface_hub
+      - name: Upload demo/static to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "::error::Add the HF_TOKEN secret (Settings > Secrets and variables > Actions)"; exit 1; }
+          python -c "
+          import os
+          from huggingface_hub import upload_folder
+          upload_folder(repo_id='Sat-26/thai-review-analyzer', repo_type='space', folder_path='demo/static',
+                        commit_message='Deploy ' + os.environ['SHA'][:7] + ' from GitHub')
+          "
