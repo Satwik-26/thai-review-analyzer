@@ -27,6 +27,7 @@
   .num { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
   .chip { display:inline-block; padding:3px 10px; margin:0 6px 6px 0; border-radius:999px; background:#fdecea; color:#8a1c12; font-size:14px; }
   .none { color:var(--muted); }
+  .model { margin:-6px 0 12px; font-size:13px; color:var(--muted); }
   .notes { color:var(--muted); font-size:14px; }
   .notes li { margin-bottom:4px; }
   a { color:var(--accent); }
@@ -44,6 +45,7 @@
 
   <section class="card" aria-live="polite">
     <h2>Predicted star rating</h2>
+    <p class="model" id="modelinfo">Model: quick TF-IDF baseline</p>
     <div id="stars" class="none">Results appear here.</div>
   </section>
   <section class="card" aria-live="polite">
@@ -52,7 +54,7 @@
   </section>
 
   <ul class="notes">
-    <li>Stars come from a TF-IDF character n-gram model with logistic regression (test macro F1 0.45 on 5 classes). A fine-tuned WangchanBERTa scores 0.56 but is too large to run in the browser.</li>
+    <li>Stars come from WangchanBERTa fine-tuned on these reviews, shrunk to 8 bits so it runs in your browser (test macro F1 0.544 on 5 classes, against 0.546 before shrinking). It is a 100 MB download the first time, so a small TF-IDF model (macro F1 0.45) answers until it is ready.</li>
     <li>Complaint tags come from a list of Thai phrases (food, service, price, wait, cleanliness, portion), so they miss paraphrases.</li>
     <li>Code, data split and results: <a href="https://github.com/Satwik-26/thai-review-analyzer">github.com/Satwik-26/thai-review-analyzer</a></li>
   </ul>
@@ -75,9 +77,9 @@ for (const [name, text] of Object.entries(EXAMPLES)) {
   document.getElementById("examples").appendChild(b);
 }
 
-function run() {
+async function run() {
   if (!model || !box.value.trim()) return;
-  const p = model.predictProba(box.value);
+  const p = window.bigModel ? await window.bigModel(box.value) : model.predictProba(box.value);
   const top = p.indexOf(Math.max(...p));
   const stars = document.getElementById("stars");
   stars.className = ""; stars.replaceChildren();
@@ -100,7 +102,35 @@ function run() {
 }
 
 go.addEventListener("click", run);
+window.rerun = run;
 fetch("model.json").then(r => r.json()).then(m => { model = makeModel(m); go.disabled = false; go.textContent = "Analyze"; });
+</script>
+<script type="module">
+import { AutoTokenizer, AutoModelForSequenceClassification } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+const MODEL_ID = "Sat-26/wangchanberta-wongnai-stars";
+const info = document.getElementById("modelinfo");
+const clean = t => t.toLowerCase().replace(/\s+/g, " ").trim().replaceAll(" ", "<_>");  // same cleanup as training
+try {
+  const files = {};
+  const progress_callback = e => {
+    if (e.status !== "progress" || !e.total) return;
+    files[e.file] = [e.loaded, e.total];
+    const [got, all] = Object.values(files).reduce(([a, b], [x, y]) => [a + x, b + y], [0, 0]);
+    info.textContent = `Model: quick TF-IDF baseline. Downloading the fine-tuned WangchanBERTa (${Math.round(got / 1e6)} of ${Math.round(all / 1e6)} MB)…`;
+  };
+  const tok = await AutoTokenizer.from_pretrained(MODEL_ID, { progress_callback });
+  const net = await AutoModelForSequenceClassification.from_pretrained(MODEL_ID, { dtype: "q8", progress_callback });
+  window.bigModel = async text => {
+    const { logits } = await net(tok(clean(text), { truncation: true, max_length: 416 }));
+    const z = Array.from(logits.data), mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), s = e.reduce((a, b) => a + b, 0);
+    return e.map(v => v / s);
+  };
+  info.textContent = "Model: WangchanBERTa, fine-tuned (8-bit)";
+  window.rerun();
+} catch (err) {
+  console.error(err);
+  info.textContent = "Model: quick TF-IDF baseline (the fine-tuned model could not load in this browser)";
+}
 </script>
 </body>
 </html>

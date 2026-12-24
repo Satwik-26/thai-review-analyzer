@@ -21,6 +21,8 @@ Macro F1 is the main metric because accuracy rewards ignoring the rare 1 and 2 s
 
 Fine-tuning WangchanBERTa raised macro F1 from 0.46 to 0.56. Most of the gain is on the rare classes: F1 on 1-star reviews went from 0.34 to 0.61, and on 2-star from 0.40 to 0.52. Per-class numbers and validation scores per epoch are in `results/wangchanberta_results.json`, and the test-set predictions are in `results/wangchanberta_test_preds.csv`.
 
+A second training run with the same settings scored 0.546 macro F1 (accuracy 0.552), which shows the run-to-run noise on a GPU. That second model is the one published at [Sat-26/wangchanberta-wongnai-stars](https://huggingface.co/Sat-26/wangchanberta-wongnai-stars) and used in the demo. Its 8-bit version, which runs in the browser, scores 0.544 on the same 4,000 test reviews.
+
 **What it gets wrong:** almost all errors are off by one star (41% off by one, 3% off by two or more), and the class-weighted loss makes it over-predict 5 stars. Full write-up: [docs/error_analysis.md](docs/error_analysis.md).
 
 ## Complaint tagging
@@ -44,7 +46,7 @@ The remaining misses are mostly context: "แพง" in "some dishes are cheap, 
 
 Live demo: https://huggingface.co/spaces/Sat-26/thai-review-analyzer
 
-The demo runs entirely in the browser. `demo/export_static.py` trains a smaller TF-IDF model (60k n-grams, test macro F1 0.446) and exports it to `demo/static/model.json`, and `demo/static/model.js` re-implements the TF-IDF and logistic regression maths in JavaScript. `node demo/test_static.js` checks it against sklearn: on 300 test reviews the probabilities differ by at most 0.0001. `demo/app.py` is a Gradio version of the same demo for running locally.
+The demo runs entirely in the browser, because free Hugging Face Spaces only serve static pages. It loads the fine-tuned WangchanBERTa as an 8-bit ONNX model (about 100 MB) with transformers.js. The notebook's last cells export and upload it. While that downloads, a small TF-IDF model answers instantly: `demo/export_static.py` exports it to `demo/static/model.json` (60k n-grams, test macro F1 0.446), and `demo/static/model.js` re-implements the TF-IDF and logistic regression maths in JavaScript. `node demo/test_static.js` checks that against sklearn (on 300 test reviews the probabilities differ by at most 0.0001). `demo/app.py` is a Gradio version for running locally.
 
 ## Run it
 
@@ -61,4 +63,4 @@ python src/load_db.py   # builds data/reviews.db for sql/questions.sql
 3. Error analysis: which reviews the model gets wrong and why
 4. SQL analysis: load reviews and predictions into SQLite (`src/load_db.py`) and answer business questions (`sql/questions.sql`)
 5. Complaint tagging: keyword baseline and precision check (done), then a trained aspect model to fix recall
-6. Live demo on Hugging Face Spaces (done). It runs the TF-IDF model in the browser, because free Spaces can't host a Python app
+6. Live demo on Hugging Face Spaces (done). It runs the fine-tuned model in the browser, because free Spaces can't host a Python app
