@@ -1,5 +1,7 @@
 # Thai Restaurant Review Analyzer
 
+[![CI](https://github.com/Satwik-26/thai-review-analyzer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Satwik-26/thai-review-analyzer/actions/workflows/ci.yml)
+
 Predicts the star rating of a Thai restaurant review and pulls out what diners complain about (food, service, price, wait time, cleanliness).
 
 **Why:** a food platform has millions of reviews but most are never read. A rating model flags reviews whose text and stars disagree, and complaint tags tell a restaurant what to fix.
