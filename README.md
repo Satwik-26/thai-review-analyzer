@@ -21,6 +21,8 @@ Macro F1 is the main metric because accuracy rewards ignoring the rare 1 and 2 s
 
 Fine-tuning WangchanBERTa raised macro F1 from 0.46 to 0.56. Most of the gain is on the rare classes: F1 on 1-star reviews went from 0.34 to 0.61, and on 2-star from 0.40 to 0.52. Per-class numbers and validation scores per epoch are in `results/wangchanberta_results.json`, and the test-set predictions are in `results/wangchanberta_test_preds.csv`.
 
+**What it gets wrong:** almost all errors are off by one star (41% off by one, 3% off by two or more), and the class-weighted loss makes it over-predict 5 stars. Full write-up: [docs/error_analysis.md](docs/error_analysis.md).
+
 ## Complaint tagging
 
 `src/complaints.py` tags reviews with six complaint types (food, service, price, wait, cleanliness, portion) using a list of Thai phrases, skipping a phrase right after a negation (ไม่, ไม่ต้อง, ไม่ได้). It is a transparent baseline, not a trained model. As a sanity check, 60% of 1-star reviews get at least one tag against 14% of 5-star reviews. In 1-2 star reviews the most common complaints are food (687), price (459) and portion size (194).
