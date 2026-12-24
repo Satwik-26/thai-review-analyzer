@@ -32,8 +32,8 @@ function makeModel(m) {
       return e.map(v => v / sum);
     },
     tags(text) {
-      // Same rule as src/complaints.py: substring match, skipped right after ไม่ ("not")
-      const hit = w => { for (let i = text.indexOf(w); i !== -1; i = text.indexOf(w, i + 1)) if (!text.slice(Math.max(0, i - 3), i).endsWith("ไม่")) return true; return false; };
+      // Same rule as src/complaints.py: substring match, skipped right after a negation such as ไม่ ("not")
+      const hit = w => { for (let i = text.indexOf(w); i !== -1; i = text.indexOf(w, i + 1)) if (!m.negations.some(n => text.slice(0, i).endsWith(n))) return true; return false; };
       return Object.keys(m.aspects).filter(a => m.aspects[a].some(hit)).sort();
     },
   };

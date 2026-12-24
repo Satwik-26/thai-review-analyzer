@@ -1,11 +1,11 @@
 """Keyword-based complaint tagger for Thai restaurant reviews.
 
 shortcut: plain substring match on hand-picked Thai phrases, so it misses paraphrases and
-negations other than a directly preceding ไม่. Upgrade to an LLM or a fine-tuned aspect model once there are hand labels to check it against.
+negations other than a directly preceding ไม่ / ไม่ต้อง / ไม่ได้. Upgrade to an LLM or a fine-tuned aspect model once there are hand labels to check it against.
 """
 
 ASPECTS = {
-    "food": ["ไม่อร่อย", "รสชาติแย่", "จืดมาก", "จืดไป", "เค็มไป", "เค็มมาก", "หวานไป", "หวานเกิน", "คาว", "ไม่สด", "เหนียวมาก", "ไหม้", "อร่อยน้อย"],
+    "food": ["ไม่อร่อย", "รสชาติแย่", "จืดมาก", "จืดไป", "เค็มไป", "เค็มมาก", "หวานไป", "หวานเกิน", "เหม็นคาว", "คาวมาก", "ไม่สด", "เหนียวมาก", "ไหม้", "อร่อยน้อย"],
     "service": ["บริการแย่", "บริการไม่ดี", "บริการช้า", "ไม่สุภาพ", "หน้าบึ้ง", "หน้างอ", "ไม่ใส่ใจ", "พูดจาไม่ดี", "เหวี่ยง", "ลืมออเดอร์", "เสิร์ฟผิด", "ไม่สนใจลูกค้า"],
     "price": ["แพง", "ไม่คุ้ม", "ราคาสูง", "ไม่สมราคา"],
     "wait": ["รอนาน", "ช้ามาก", "รอคิวนาน", "คิวยาว", "ได้ช้า", "รอนานมาก"],
@@ -14,11 +14,14 @@ ASPECTS = {
 }
 
 
+# A match right after one of these is negated: ไม่แพง "not expensive", ไม่ต้องรอนาน "no need to wait long"
+NEGATIONS = ["ไม่", "ไม่ต้อง", "ไม่ได้"]
+
+
 def _hit(text, word):
-    # Skip a match right after ไม่ ("not"), so ไม่แพง (not expensive) doesn't count as a price complaint
     i = text.find(word)
     while i != -1:
-        if not text[max(0, i - 3):i].endswith("ไม่"):
+        if not any(text[:i].endswith(n) for n in NEGATIONS):
             return True
         i = text.find(word, i + 1)
     return False
@@ -33,6 +36,7 @@ if __name__ == "__main__":
     assert tag("อาหารไม่อร่อย รอนานมาก") == ["food", "wait"]
     assert tag("อร่อยมาก บรรยากาศดี") == []
     assert tag("ราคาไม่แพง ปลาดิบสด") == []
+    assert tag("ไม่ต้องรอนาน ไม่เหม็นคาว อาหารคาวหวาน") == []
     import pandas as pd
     from baseline import load
     train, val, test = load()

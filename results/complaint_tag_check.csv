@@ -1,0 +1,45 @@
+row_in_w_review_train,aspect,correct,note
+8755,food,1,
+30429,food,1,
+32776,food,1,
+27969,food,1,
+5230,portion,0,"too few staff, not food portion"
+31285,portion,0,customer asked for less rice
+1452,food,1,
+10198,portion,0,about cat toys
+17391,portion,1,
+39449,food,1,
+3818,food,1,
+3818,price,1,
+8299,price,1,
+7481,cleanliness,1,
+19320,food,1,
+2219,cleanliness,1,
+39930,price,1,
+31321,food,1,
+1344,food,1,
+33094,price,0,some dishes cheap some expensive
+31405,price,1,
+32378,price,1,
+238,price,1,
+23987,cleanliness,1,
+37124,wait,0,long queue used as a way to find the shop
+17854,wait,1,
+29068,food,1,
+8186,price,1,
+8186,wait,1,
+7443,price,0,cheap and expensive options
+33448,food,1,
+1200,food,1,
+32802,food,1,
+39134,price,0,negated with a gap (ไม่ถือว่าแพง)
+29817,price,1,
+26569,price,0,most expensive item is only 55 baht
+17785,portion,1,
+17785,price,1,
+25015,portion,1,
+25287,food,1,
+22669,food,1,
+5199,portion,1,
+5199,price,1,
+18301,food,1,

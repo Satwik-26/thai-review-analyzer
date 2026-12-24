@@ -23,7 +23,20 @@ Fine-tuning WangchanBERTa raised macro F1 from 0.46 to 0.56. Most of the gain is
 
 ## Complaint tagging
 
-`src/complaints.py` tags reviews with six complaint types (food, service, price, wait, cleanliness, portion) using a list of Thai phrases, skipping a phrase right after ไม่ ("not"). It is a transparent baseline, not a trained model. As a sanity check, 61% of 1-star reviews get at least one tag against 18% of 5-star reviews. In 1-2 star reviews the most common complaints are food (719), price (464) and portion size (194).
+`src/complaints.py` tags reviews with six complaint types (food, service, price, wait, cleanliness, portion) using a list of Thai phrases, skipping a phrase right after a negation (ไม่, ไม่ต้อง, ไม่ได้). It is a transparent baseline, not a trained model. As a sanity check, 60% of 1-star reviews get at least one tag against 14% of 5-star reviews. In 1-2 star reviews the most common complaints are food (687), price (459) and portion size (194).
+
+**How accurate are the tags?** A first look at 40 tagged reviews found two fixable error types: คาว matched the neutral phrase อาหารคาว ("savoury food"), and negations with a word in between (ไม่ต้องรอนาน, "no need to wait long") were counted as complaints. After fixing those, a fresh random sample of 40 tagged reviews (44 tags, `results/complaint_tag_check.csv`) gave:
+
+| Aspect | Correct tags |
+|---|---|
+| food | 17 of 17 |
+| price | 10 of 14 |
+| portion | 4 of 7 |
+| cleanliness | 3 of 3 |
+| wait | 2 of 3 |
+| **all** | **36 of 44 (82%)** |
+
+The remaining misses are mostly context: "แพง" in "some dishes are cheap, some expensive", or "น้อยไป" about too few staff rather than small portions. Recall is the bigger weakness. In 15 random 1-2 star reviews with no tag, 11 did contain a complaint the phrase list missed, such as เค็มเว่อร์ ("way too salty"), ไม่ค่อยใส่ใจ ("not very attentive") or a 90-minute wait described in numbers. A trained aspect model would be the next step. These labels were made with an AI assistant and have not been checked by a native Thai speaker yet, so treat the numbers as rough.
 
 ## Demo
 
@@ -45,5 +58,5 @@ python src/load_db.py   # builds data/reviews.db for sql/questions.sql
 2. Fine-tune WangchanBERTa on a free Colab GPU (`notebooks/finetune_wangchanberta.ipynb`) (done)
 3. Error analysis: which reviews the model gets wrong and why
 4. SQL analysis: load reviews and predictions into SQLite (`src/load_db.py`) and answer business questions (`sql/questions.sql`)
-5. Complaint tagging: keyword baseline (done), then check it against hand-labelled reviews
-6. Gradio demo on Hugging Face Spaces (done), then swap in the fine-tuned model
+5. Complaint tagging: keyword baseline and precision check (done), then a trained aspect model to fix recall
+6. Live demo on Hugging Face Spaces (done). It runs the TF-IDF model in the browser, because free Spaces can't host a Python app

@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from baseline import load
-from complaints import ASPECTS
+from complaints import ASPECTS, NEGATIONS
 
 train, _, test = load()
 vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=3, max_features=60_000, sublinear_tf=True)
@@ -25,6 +25,7 @@ model = {
     "intercept": [round(float(x), 4) for x in clf.intercept_],
     "classes": [int(c) for c in clf.classes_],
     "aspects": ASPECTS,
+    "negations": NEGATIONS,
 }
 json.dump(model, open("demo/static/model.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
