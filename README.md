@@ -19,6 +19,16 @@ Macro F1 is the main metric because accuracy rewards ignoring the rare 1 and 2 s
 
 Fine-tuning WangchanBERTa raised macro F1 from 0.46 to 0.56. Most of the gain is on the rare classes: F1 on 1-star reviews went from 0.34 to 0.61, and on 2-star from 0.40 to 0.52. Per-class numbers and validation scores per epoch are in `results/wangchanberta_results.json`, and the test-set predictions are in `results/wangchanberta_test_preds.csv`.
 
+## Complaint tagging
+
+`src/complaints.py` tags reviews with six complaint types (food, service, price, wait, cleanliness, portion) using a list of Thai phrases, skipping a phrase right after ไม่ ("not"). It is a transparent baseline, not a trained model. As a sanity check, 61% of 1-star reviews get at least one tag against 18% of 5-star reviews. In 1-2 star reviews the most common complaints are food (719), price (464) and portion size (194).
+
+## Demo
+
+Live demo: https://huggingface.co/spaces/Sat-26/thai-review-analyzer
+
+The demo runs entirely in the browser. `demo/export_static.py` trains a smaller TF-IDF model (60k n-grams, test macro F1 0.446) and exports it to `demo/static/model.json`, and `demo/static/model.js` re-implements the TF-IDF and logistic regression maths in JavaScript. `node demo/test_static.js` checks it against sklearn: on 300 test reviews the probabilities differ by at most 0.0001. `demo/app.py` is a Gradio version of the same demo for running locally.
+
 ## Run it
 
 ```
@@ -33,5 +43,5 @@ python src/load_db.py   # builds data/reviews.db for sql/questions.sql
 2. Fine-tune WangchanBERTa on a free Colab GPU (`notebooks/finetune_wangchanberta.ipynb`) (done)
 3. Error analysis: which reviews the model gets wrong and why
 4. SQL analysis: load reviews and predictions into SQLite (`src/load_db.py`) and answer business questions (`sql/questions.sql`)
-5. Complaint tagging with an LLM on a sample of low-star reviews, checked against 200 hand labels
-6. Streamlit demo: paste a review, get stars and complaint tags
+5. Complaint tagging: keyword baseline (done), then check it against hand-labelled reviews
+6. Gradio demo on Hugging Face Spaces (done), then swap in the fine-tuned model
