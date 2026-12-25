@@ -68,7 +68,7 @@ const EXAMPLES = {
 };
 const LABELS = { food: "Food", service: "Service", price: "Price", wait: "Wait time", cleanliness: "Cleanliness", portion: "Portion size" };
 const box = document.getElementById("review"), go = document.getElementById("go");
-let model;
+let model, latest = 0;
 
 for (const [name, text] of Object.entries(EXAMPLES)) {
   const b = document.createElement("button");
@@ -78,10 +78,28 @@ for (const [name, text] of Object.entries(EXAMPLES)) {
 }
 
 async function run() {
-  if (!model || !box.value.trim()) return;
-  const p = window.bigModel ? await window.bigModel(box.value) : model.predictProba(box.value);
+  const text = box.value, id = ++latest;  // the box can change while the big model is thinking
+  if (!model || !text.trim()) return;
+  const stars = document.getElementById("stars"), tags = document.getElementById("tags");
+  if (!/[\u0E00-\u0E7F]/.test(text)) {  // without Thai letters the score would be a random guess
+    stars.className = tags.className = "none";
+    stars.textContent = "This only reads Thai. Paste a Thai review or try an example above.";
+    tags.textContent = "Results appear here.";
+    return;
+  }
+  let p;
+  if (window.bigModel) {
+    try {
+      p = await window.bigModel(text);
+    } catch (err) {  // e.g. a phone running out of memory
+      console.error(err);
+      window.bigModel = null;
+      document.getElementById("modelinfo").textContent = "Model: quick TF-IDF baseline (the fine-tuned model stopped working in this browser)";
+    }
+  }
+  if (id !== latest) return;  // a newer review was submitted meanwhile
+  p ??= model.predictProba(text);
   const top = p.indexOf(Math.max(...p));
-  const stars = document.getElementById("stars");
   stars.className = ""; stars.replaceChildren();
   p.forEach((v, k) => {
     const row = document.createElement("div");
@@ -94,7 +112,7 @@ async function run() {
     row.append(name, track, num);
     stars.appendChild(row);
   });
-  const tags = document.getElementById("tags"), t = model.tags(box.value);
+  const t = model.tags(text);
   tags.replaceChildren();
   tags.className = t.length ? "" : "none";
   if (!t.length) tags.textContent = "No complaint phrases found.";
@@ -103,10 +121,13 @@ async function run() {
 
 go.addEventListener("click", run);
 window.rerun = run;
-fetch("model.json").then(r => r.json()).then(m => { model = makeModel(m); go.disabled = false; go.textContent = "Analyze"; });
+fetch("model.json")
+  .then(r => { if (!r.ok) throw new Error("model.json: " + r.status); return r.json(); })
+  .then(m => { model = makeModel(m); go.disabled = false; go.textContent = "Analyze"; run(); })  // run() in case an example was already picked
+  .catch(err => { console.error(err); go.textContent = "Could not load the model. Reload the page"; });
 </script>
 <script type="module">
-import { AutoTokenizer, AutoModelForSequenceClassification } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+import { AutoTokenizer, AutoModelForSequenceClassification } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 const MODEL_ID = "Sat-26/wangchanberta-wongnai-stars";
 const info = document.getElementById("modelinfo");
 const clean = t => t.toLowerCase().replace(/\s+/g, " ").trim().replaceAll(" ", "<_>");  // same cleanup as training

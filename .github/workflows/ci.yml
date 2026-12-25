@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - name: lint and saved results
-            run: pipx run ruff check --select E9,F src tests && python tests/test_results.py
+            run: pipx run ruff check --select E9,F src tests && python tests/test_results.py && node demo/test_static.js
           - name: SQLite build and character baseline
             run: python src/load_db.py
           - name: word baseline
